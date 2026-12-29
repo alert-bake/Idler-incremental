@@ -1,5 +1,5 @@
 import { normalizeState } from "./state.js";
-import { buyProducer, tapCore, tick, ascend, applyOfflineProgress } from "./simulation.js";
+import { buyProducer, tapCore, tick, ascend } from "./simulation.js";
 import { loadGame, saveGame, clearSave, exportSave } from "./persistence.js";
 import { bindUI, render, showNotice, showOfflineSummary } from "./ui.js";
 
@@ -13,42 +13,44 @@ function persist() {
   if (!saveGame(state)) showNotice("SAVE FAILED · STORAGE UNAVAILABLE");
 }
 
+const callbacks = {
+  onBuyProducer: producer => {
+    const result = buyProducer(state, producer, state.settings.buyAmount);
+    if (result.bought > 0) {
+      showNotice(`PURCHASED ${result.bought} · ${producer.name.toUpperCase()}`);
+      refresh();
+    }
+  },
+  onAscend: () => {
+    const gain = ascend(state);
+    if (gain > 0) {
+      persist();
+      showNotice(`ASCENSION COMPLETE · +${gain} PC`);
+      refresh();
+    }
+  },
+  onTap: () => { tapCore(state); refresh(); },
+  onSave: () => { persist(); showNotice("GAME SAVED"); },
+  onExport: () => {
+    try {
+      const encoded = exportSave(state);
+      navigator.clipboard.writeText(encoded)
+        .then(() => showNotice("SAVE COPIED"))
+        .catch(() => showNotice("CLIPBOARD ACCESS DENIED"));
+    } catch {
+      showNotice("SAVE EXPORT FAILED");
+    }
+  },
+  onReset: () => {
+    if (!confirm("Erase this Idler save? This cannot be undone.")) return;
+    clearSave();
+    location.reload();
+  },
+  onStateChanged: () => refresh()
+};
+
 function refresh() {
-  render(state, {
-    onBuyProducer: producer => {
-      const result = buyProducer(state, producer, state.settings.buyAmount);
-      if (result.bought > 0) {
-        showNotice(`PURCHASED ${result.bought} · ${producer.name.toUpperCase()}`);
-        refresh();
-      }
-    },
-    onAscend: () => {
-      const gain = ascend(state);
-      if (gain > 0) {
-        persist();
-        showNotice(`ASCENSION COMPLETE · +${gain} PC`);
-        refresh();
-      }
-    },
-    onTap: () => { tapCore(state); refresh(); },
-    onSave: () => { persist(); showNotice("GAME SAVED"); },
-    onExport: () => {
-      try {
-        const encoded = exportSave(state);
-        navigator.clipboard.writeText(encoded)
-          .then(() => showNotice("SAVE COPIED"))
-          .catch(() => showNotice("CLIPBOARD ACCESS DENIED"));
-      } catch {
-        showNotice("SAVE EXPORT FAILED");
-      }
-    },
-    onReset: () => {
-      if (!confirm("Erase this Idler save? This cannot be undone.")) return;
-      clearSave();
-      location.reload();
-    },
-    onStateChanged: refresh
-  });
+  render(state, callbacks);
 }
 
 function frame(now) {
@@ -68,15 +70,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-bindUI(state, {
-  onBuyProducer: () => {},
-  onAscend: () => {},
-  onTap: () => { tapCore(state); refresh(); },
-  onSave: () => { persist(); showNotice("GAME SAVED"); },
-  onExport: () => {},
-  onReset: () => {},
-  onStateChanged: refresh
-});
+bindUI(state, callbacks);
 refresh();
 showOfflineSummary(loaded.offlineSeconds, loaded.offlineGain);
 if (loaded.invalidSave) showNotice("SAVE COULD NOT BE READ · STARTED A NEW RUN");
