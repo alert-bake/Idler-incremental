@@ -1,64 +1,112 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Idler Incremental v1.3</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121212">
+  <meta name="description" content="Idler Incremental">
+  <title>Idler Incremental</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <h1>Idler Incremental</h1>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">INCREMENTAL SYSTEM / BUILD 0.2</div>
+        <h1>IDLER <span>INCREMENTAL</span></h1>
+      </div>
+      <div class="layer-indicator">LAYER 1 <span>·</span> ACTIVE</div>
+    </header>
 
-  <!-- Currency Row -->
-  <div id="currencyRow">
-    <div id="currency">Currency: 0</div>
-    <button onclick="gainCurrency()">Gain Currency</button>
+    <section class="resource-grid" aria-label="Current resources">
+      <article class="resource-panel primary-resource">
+        <div class="resource-label">ENERGY RESERVE</div>
+        <div class="resource-value" id="energy-value">0</div>
+        <div class="resource-foot">CURRENT RUN</div>
+      </article>
+      <article class="resource-panel">
+        <div class="resource-label">PRODUCTION</div>
+        <div class="resource-value compact" id="production-value">0 /s</div>
+        <div class="resource-foot">ENERGY PER SECOND</div>
+      </article>
+      <article class="resource-panel prestige-resource">
+        <div class="resource-label">PRESTIGE CURRENCY</div>
+        <div class="resource-value compact" id="pc-value">0</div>
+        <div class="resource-foot">ASCENSION POINTS</div>
+      </article>
+    </section>
+
+    <nav class="tab-bar" aria-label="Game sections" role="tablist">
+      <button class="tab-button selected" data-tab="main" role="tab" aria-selected="true">GENERATOR</button>
+      <button class="tab-button" data-tab="prestige" role="tab" aria-selected="false">ASCENSION</button>
+      <button class="tab-button" data-tab="stats" role="tab" aria-selected="false">STATISTICS</button>
+      <button class="tab-button" data-tab="settings" role="tab" aria-selected="false">SYSTEM</button>
+    </nav>
+
+    <main>
+      <section class="tab-panel" data-tab-panel="main">
+        <div class="section-heading">
+          <div><div class="eyebrow">PRIMARY SYSTEM</div><h2>CORE GENERATOR</h2></div>
+          <div class="status-chip"><span class="status-dot"></span> RUNNING</div>
+        </div>
+        <button id="core-tap" class="core-button">
+          <span class="core-symbol">+</span>
+          <span>TAP TO GENERATE ENERGY</span>
+          <small>+1 ENERGY</small>
+        </button>
+
+        <div class="section-heading producer-heading">
+          <div><div class="eyebrow">AUTOMATED PRODUCTION</div><h2>PRODUCERS</h2></div>
+          <div class="buy-multipliers" aria-label="Purchase amount">
+            <button data-buy-amount="1" class="selected" aria-pressed="true">1×</button>
+            <button data-buy-amount="10" aria-pressed="false">10×</button>
+            <button data-buy-amount="100" aria-pressed="false">100×</button>
+            <button data-buy-amount="-1" aria-pressed="false">MAX</button>
+          </div>
+        </div>
+        <div id="producer-list" class="producer-list"></div>
+      </section>
+
+      <section class="tab-panel" data-tab-panel="prestige" hidden>
+        <div class="section-heading">
+          <div><div class="eyebrow">LAYER 1 PROGRESSION</div><h2>COSMIC ASCENSION</h2></div>
+          <div class="status-chip gold">PRESTIGE</div>
+        </div>
+        <div class="info-panel">
+          <div class="info-label">ASCENSION THRESHOLD</div>
+          <div class="info-value" id="ascension-threshold">5 M</div>
+          <p>Reach the required Energy reserve to collapse the current run and gain Prestige Currency.</p>
+          <div class="info-label">POTENTIAL GAIN</div>
+          <div class="gain-value"><span id="ascension-gain">0</span> PC</div>
+          <div class="progress-status" id="ascension-status">5 M ENERGY REMAINING</div>
+          <button id="ascend-button" class="action-button" disabled>ASCEND</button>
+          <p class="warning-copy">Ascending resets current Energy and all producer counts. Prestige Currency and lifetime statistics are retained.</p>
+        </div>
+      </section>
+
+      <section class="tab-panel" data-tab-panel="stats" hidden>
+        <div class="section-heading"><div><div class="eyebrow">RUN TELEMETRY</div><h2>STATISTICS</h2></div></div>
+        <div class="stats-grid">
+          <div class="stat-cell"><span>ASCENSIONS</span><strong id="ascension-count">0</strong></div>
+          <div class="stat-cell"><span>PLAYTIME</span><strong id="playtime-value">00:00:00</strong></div>
+          <div class="stat-cell"><span>LIFETIME ENERGY</span><strong id="total-energy-value">0</strong></div>
+          <div class="stat-cell"><span>MANUAL TAPS</span><strong id="tap-count-value">0</strong></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" data-tab-panel="settings" hidden>
+        <div class="section-heading"><div><div class="eyebrow">LOCAL CONFIGURATION</div><h2>SYSTEM</h2></div></div>
+        <div class="settings-list">
+          <div class="setting-row"><div><strong>Save Game</strong><small>Write the current state to local storage.</small></div><button id="save-button" class="secondary-button">SAVE NOW</button></div>
+          <div class="setting-row"><div><strong>Export Save</strong><small>Copy an encoded save string.</small></div><button id="export-button" class="secondary-button">EXPORT</button></div>
+          <div class="setting-row danger-row"><div><strong>Erase Save</strong><small>Permanently reset this browser's Idler save.</small></div><button id="reset-button" class="danger-button">RESET</button></div>
+        </div>
+        <p class="system-note">AUTOSAVE: 5s · OFFLINE CAP: 12h · SAVE FORMAT: V2</p>
+      </section>
+    </main>
+    <footer class="footer"><span>IDLER INCREMENTAL</span><span>SIMULATION ACTIVE</span></footer>
   </div>
-
-  <!-- Tabs -->
-  <div id="tabs">
-    <button onclick="showTab('producersTab')">Producers</button>
-    <button onclick="showTab('prestigeTab')">Prestige</button>
-    <button onclick="showTab('achievementsTab')">Achievements</button>
-    <button onclick="showTab('statsTab')">Stats</button>
-    <button onclick="showTab('debugTab')">Debuggo</button>
-  </div>
-
-  <!-- Tab Contents -->
-  <div id="producersTab" class="tab-content active">
-    <h2>Producers</h2>
-    <div id="producers"></div>
-  </div>
-
-  <div id="prestigeTab" class="tab-content">
-    <h2>Prestige</h2>
-    <div id="prestigeInfo"></div>
-    <button onclick="prestige()">Prestige</button>
-    <div id="prestigeUpgrades"></div>
-  </div>
-
-  <div id="achievementsTab" class="tab-content">
-    <h2>Achievements</h2>
-    <div id="achievements"></div>
-  </div>
-
-  <div id="statsTab" class="tab-content">
-    <h2>Stats</h2>
-    <div id="stats"></div>
-  </div>
-
-  <div id="debugTab" class="tab-content">
-    <h2>Debuggo</h2>
-    <button onclick="toggleFastMode()">Toggle Tickspeed Cheat</button>
-    <div id="debugStats"></div>
-  </div>
-
-  <!-- Notifications -->
-  <div id="notification"></div>
-
-  <!-- Scripts -->
-  <script src="js/formula.js"></script>
-  <script src="js/render.js"></script>
-  <script src="js/tickspeed.js"></script>
-  <script src="js/logic.js"></script>
+  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="js/main.js"></script>
 </body>
-      </html>
+</html>
