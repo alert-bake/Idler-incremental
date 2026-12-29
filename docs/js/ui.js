@@ -31,7 +31,6 @@ function setTab(tab) {
 
 function renderProducers(state, onBuy, buyAmount) {
   const container = $("producer-list");
-  container.replaceChildren();
 
   for (const producer of PRODUCER_DEFINITIONS) {
     const owned = state.producers[producer.id].count;
@@ -42,32 +41,46 @@ function renderProducers(state, onBuy, buyAmount) {
     const displayCost = amount > 0 ? getProducerBulkCost(producer, owned, amount) : cost;
     const affordable = amount > 0 && state.energy >= displayCost;
 
-    const row = document.createElement("article");
-    row.className = "producer-row";
+    let row = container.querySelector(`[data-producer-row="${producer.id}"]`);
+    if (!row) {
+      row = document.createElement("article");
+      row.className = "producer-row";
+      row.dataset.producerRow = producer.id;
 
-    const details = document.createElement("div");
-    details.className = "producer-details";
-    const name = document.createElement("div");
-    name.className = "producer-name";
-    name.textContent = producer.name;
-    const description = document.createElement("div");
-    description.className = "producer-description";
-    description.textContent = producer.description;
-    const stats = document.createElement("div");
-    stats.className = "producer-stats";
-    stats.textContent = `OWNED ${formatNumber(owned)}  ·  EACH ${formatNumber(producer.baseCps)}/s  ·  TOTAL ${formatNumber(totalCps)}/s`;
-    details.append(name, description, stats);
+      const details = document.createElement("div");
+      details.className = "producer-details";
+      const name = document.createElement("div");
+      name.className = "producer-name";
+      const description = document.createElement("div");
+      description.className = "producer-description";
+      const stats = document.createElement("div");
+      stats.className = "producer-stats";
+      details.append(name, description, stats);
 
-    const buy = document.createElement("button");
-    buy.className = "buy-button";
+      const buy = document.createElement("button");
+      buy.className = "buy-button";
+      buy.dataset.buyId = producer.id;
+      row.append(details, buy);
+      container.append(row);
+    }
+
+    row.querySelector(".producer-name").textContent = producer.name;
+    row.querySelector(".producer-description").textContent = producer.description;
+    row.querySelector(".producer-stats").textContent =
+      `OWNED ${formatNumber(owned)}  ·  EACH ${formatNumber(producer.baseCps)}/s  ·  TOTAL ${formatNumber(totalCps)}/s`;
+
+    const buy = row.querySelector(".buy-button");
     buy.disabled = !affordable;
     const amountLabel = buyAmount === -1 ? "MAX" : `×${buyAmount}`;
     buy.textContent = `${amountLabel} · ${formatNumber(displayCost)} E`;
-    buy.addEventListener("click", () => onBuy(producer));
-
-    row.append(details, buy);
-    container.append(row);
   }
+
+  container.onclick = event => {
+    const button = event.target.closest("[data-buy-id]");
+    if (!button) return;
+    const producer = PRODUCER_DEFINITIONS.find(item => item.id === button.dataset.buyId);
+    if (producer) onBuy(producer);
+  };
 }
 
 function renderPrestige(state, onAscend) {
