@@ -76,3 +76,13 @@ test("max affordable purchase never spends beyond the balance", () => {
   assert.ok(result.spent <= 100);
   assert.ok(state.energy >= 0);
 });
+
+test("MAX respects floored single-unit costs at fractional price boundaries", () => {
+  const state = createInitialState();
+  const worker = PRODUCER_DEFINITIONS[0];
+  state.producers.worker.count = 1;
+  state.energy = 11; // next theoretical price is 11.5, displayed/purchased price floors to 11
+  const result = buyProducer(state, worker, -1);
+  assert.equal(result.bought, 1);
+  assert.equal(result.spent, 11);
+});
