@@ -1,7 +1,7 @@
 import { PRODUCER_DEFINITIONS } from "./state.js";
 import {
   ASCENSION_THRESHOLD, calculateAscensionGain, canAscend,
-  getMaxAffordable, getProducerCost, getProductionRate
+  getMaxAffordable, getProducerCost, getProducerBulkCost, getProductionRate
 } from "./simulation.js";
 import { formatNumber, formatTime } from "./format.js";
 
@@ -37,9 +37,10 @@ function renderProducers(state, onBuy, buyAmount) {
     const owned = state.producers[producer.id].count;
     const cost = getProducerCost(producer, owned);
     const totalCps = owned * producer.baseCps;
-    const affordable = buyAmount === -1
-      ? getMaxAffordable(state, producer) > 0
-      : state.energy >= cost;
+    const maxAmount = getMaxAffordable(state, producer);
+    const amount = buyAmount === -1 ? maxAmount : buyAmount;
+    const displayCost = amount > 0 ? getProducerBulkCost(producer, owned, amount) : cost;
+    const affordable = amount > 0 && state.energy >= displayCost;
 
     const row = document.createElement("article");
     row.className = "producer-row";
@@ -61,7 +62,7 @@ function renderProducers(state, onBuy, buyAmount) {
     buy.className = "buy-button";
     buy.disabled = !affordable;
     const amountLabel = buyAmount === -1 ? "MAX" : `×${buyAmount}`;
-    buy.textContent = `${amountLabel} · ${formatNumber(cost)} E`;
+    buy.textContent = `${amountLabel} · ${formatNumber(displayCost)} E`;
     buy.addEventListener("click", () => onBuy(producer));
 
     row.append(details, buy);
