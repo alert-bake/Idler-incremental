@@ -26,10 +26,25 @@ export function getProducerBulkCost(producer, owned, amount) {
 
 export function getMaxAffordable(state, producer) {
   const owned = state.producers[producer.id]?.count ?? 0;
-  const firstCost = producer.baseCost * Math.pow(COST_GROWTH, owned);
-  if (state.energy < firstCost) return 0;
-  const inside = (state.energy * (COST_GROWTH - 1) / firstCost) + 1;
-  return Math.max(0, Math.min(100_000, Math.floor(Math.log(inside) / Math.log(COST_GROWTH))));
+  const balance = state.energy;
+  if (getProducerBulkCost(producer, owned, 1) > balance) return 0;
+
+  // Binary search against the exact bulk-cost function so floor rounding
+  // cannot make MAX disagree with a normal 1x purchase.
+  let low = 1;
+  let high = 2;
+  while (high < 100_000 && getProducerBulkCost(producer, owned, high) <= balance) {
+    low = high;
+    high = Math.min(100_000, high * 2);
+  }
+  if (getProducerBulkCost(producer, owned, high) <= balance) return high;
+
+  while (low + 1 < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (getProducerBulkCost(producer, owned, middle) <= balance) low = middle;
+    else high = middle;
+  }
+  return low;
 }
 
 export function buyProducer(state, producer, requestedAmount = 1) {
